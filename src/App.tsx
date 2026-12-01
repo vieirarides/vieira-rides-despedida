@@ -1,20 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
   Copy,
+  Expand,
   Instagram,
   Mail,
   MapPin,
   MessageCircle,
   Share2,
+  X,
 } from 'lucide-react';
 import { KatuEmblem } from './components/KatuEmblem';
 import { ResilientImage } from './components/ResilientImage';
 import {
+  CLINIC_PHOTOS,
   CLINIC_SERVICES,
   KATU_LINKS,
   VISUAL_ASSETS,
+  type ClinicPhoto,
   type ServiceCategory,
 } from './data/katuContent';
 
@@ -27,6 +31,7 @@ const SERVICE_FILTERS: { id: ServiceCategory; label: string }[] = [
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory>('all');
   const [expandedServiceId, setExpandedServiceId] = useState<string>('pilates');
+  const [activePhoto, setActivePhoto] = useState<ClinicPhoto | null>(null);
   const [addressCopied, setAddressCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
@@ -34,6 +39,17 @@ export default function App() {
     selectedCategory === 'all'
       ? CLINIC_SERVICES
       : CLINIC_SERVICES.filter((service) => service.category === selectedCategory);
+
+  useEffect(() => {
+    if (!activePhoto) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActivePhoto(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activePhoto]);
 
   const handleCopyAddress = async () => {
     try {
@@ -96,7 +112,7 @@ export default function App() {
               href="#clinica"
               className="hover:text-[#17221F] hover:underline underline-offset-4 decoration-[#6AA392] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
-              A Clínica
+              Nosso Espaço
             </a>
             <a
               href="#servicos"
@@ -191,7 +207,7 @@ export default function App() {
           </figure>
         </section>
 
-        {/* Section 2: Farewell Letter to Passengers */}
+        {/* Section 2: Farewell Letter to Passengers + Real Clinic Reception Photo */}
         <section
           id="despedida"
           className="border-t border-[#DCE5E1] bg-white py-16 sm:py-24"
@@ -263,17 +279,26 @@ export default function App() {
                 </div>
               </article>
 
-              {/* Right: Clinic Invitation Card aligned via items-stretch */}
+              {/* Right: Clinic Invitation Card featuring Real Reception Photo */}
               <div className="lg:col-span-5 flex flex-col rounded-2xl border border-[#DCE5E1] bg-white overflow-hidden">
-                <div className="flex-1 min-h-[260px]">
+                <button
+                  type="button"
+                  onClick={() => setActivePhoto(CLINIC_PHOTOS[0])}
+                  className="relative group flex-1 min-h-[260px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#3D6B5E]"
+                  aria-label="Ampliar foto da recepção da Katu Cuidado e Bem Estar"
+                >
                   <ResilientImage
-                    src={VISUAL_ASSETS.clinicSpace}
-                    alt="Interior iluminado do estúdio de Pilates e fisioterapia da Katu Cuidado e Bem Estar"
-                    fallbackLabel="Katu Cuidado e Bem Estar"
-                    className="w-full h-full object-cover block"
+                    src={VISUAL_ASSETS.reception}
+                    alt="Recepção real da clínica Katu Cuidado e Bem Estar com parede verde sálvia e logotipo dourado"
+                    fallbackLabel="Recepção Katu Cuidado e Bem Estar"
+                    className="w-full h-full object-cover object-center block transition-transform duration-200 group-hover:scale-[1.02]"
                     loading="lazy"
                   />
-                </div>
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#17221F]/75 text-white text-xs font-medium backdrop-blur-xs">
+                    <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Ver foto</span>
+                  </span>
+                </button>
                 <div className="p-6 sm:p-7 border-t border-[#DCE5E1] bg-white">
                   <p className="text-[13px] font-medium text-[#50615B]">
                     Nosso novo destino · Vila Industrial, Campinas
@@ -282,8 +307,8 @@ export default function App() {
                     Katu Cuidado e Bem Estar
                   </h3>
                   <p className="mt-2 text-[15px] leading-[1.6] text-[#43534D]">
-                    Pilates, Fisioterapia, Massagem Relaxante, Estética e Nail Designer em um espaço
-                    feito para desacelerar.
+                    Pilates, Fisioterapia, Massagem Relaxante, Estética, Cílios e Sobrancelhas e
+                    Nail Designer em um espaço feito para desacelerar.
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <a
@@ -311,25 +336,25 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 3: About the Clinic (Asymmetric Editorial Story + Holistic Care Photo) */}
+        {/* Section 3: About the Clinic + Authentic Space Gallery */}
         <section id="clinica" className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
               <p className="text-[13px] font-medium text-[#50615B]">
-                Sobre a clínica · Abordagem clínica e humana
+                Bom · Saudável · Agradável · Bonito
               </p>
               <h2 className="mt-3 font-editorial text-3xl sm:text-[42px] font-semibold text-[#17221F] leading-[1.1] [text-wrap:balance]">
                 Cada pessoa é única — e o cuidado também deve ser.
               </h2>
               <p className="mt-5 text-[16px] leading-[1.7] text-[#43534D] max-w-[60ch]">
                 Na Katu Cuidado e Bem Estar, unimos conhecimento científico, avaliação
-                individualizada e acompanhamento de fisioterapeutas pós-graduados para oferecer um
+                individualizada e acompanhamento de profissionais especialistas para oferecer um
                 atendimento seguro, próximo e adaptado às necessidades reais de cada pessoa.
               </p>
               <p className="mt-4 text-[16px] leading-[1.7] text-[#43534D] max-w-[60ch]">
                 Quem pegava a estrada toda semana sabe bem o peso da rotina nas costas e nos
-                ombros. Nossa proposta integra movimento, reabilitação e autocuidado em um ambiente
-                tranquilo na Vila Industrial, em Campinas.
+                ombros. Nosso espaço na Vila Industrial reúne movimento, reabilitação e autocuidado
+                em salas pensadas para você se sentir bem desde a entrada.
               </p>
 
               <div className="mt-8 pt-6 border-t border-[#DCE5E1] grid grid-cols-2 sm:grid-cols-3 gap-6">
@@ -360,14 +385,111 @@ export default function App() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white">
+            <button
+              type="button"
+              onClick={() => setActivePhoto(CLINIC_PHOTOS[1])}
+              className="lg:col-span-6 relative group overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D6B5E]"
+              aria-label="Ampliar foto real do estúdio de Pilates da Katu"
+            >
               <ResilientImage
-                src={VISUAL_ASSETS.wellnessCare}
-                alt="Detalhes de cuidado e bem-estar com toalhas brancas, folhas de eucalipto e óleo botânico"
-                fallbackLabel="Autocuidado e equilíbrio na Katu"
-                className="w-full h-full min-h-[300px] aspect-[4/3] lg:aspect-auto object-cover block"
+                src={VISUAL_ASSETS.pilatesStudio}
+                alt="Sala real de Pilates da Katu equipada com aparelhos em madeira e estofamento verde"
+                fallbackLabel="Estúdio de Pilates da Katu"
+                className="w-full h-full min-h-[300px] aspect-[4/3] lg:aspect-auto object-cover object-center block transition-transform duration-200 group-hover:scale-[1.02]"
                 loading="lazy"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-white">Estúdio de Pilates</p>
+                  <p className="text-xs text-white/85">Aparelhos completos em espaço amplo e iluminado</p>
+                </div>
+                <Expand className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+              </div>
+            </button>
+          </div>
+
+          {/* Authentic Clinic Spaces Asymmetric Gallery */}
+          <div className="mt-14 pt-12 border-t border-[#DCE5E1]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-[13px] font-medium text-[#50615B]">
+                  Fotos reais da clínica · Vila Industrial, Campinas
+                </p>
+                <h3 className="mt-2 font-editorial text-2xl sm:text-3xl font-semibold text-[#17221F]">
+                  Conheça cada ambiente da Katu
+                </h3>
+              </div>
+              <p className="text-[13px] text-[#50615B]">
+                Clique em qualquer ambiente para ampliar
+              </p>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 md:grid-cols-12 gap-5">
+              {/* Wide Facade Photo */}
+              <button
+                type="button"
+                onClick={() => setActivePhoto(CLINIC_PHOTOS[2])}
+                className="md:col-span-6 relative group overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D6B5E]"
+              >
+                <ResilientImage
+                  src={CLINIC_PHOTOS[2].src}
+                  alt={CLINIC_PHOTOS[2].alt}
+                  fallbackLabel={CLINIC_PHOTOS[2].title}
+                  className="w-full h-[280px] sm:h-[340px] object-cover object-center block transition-transform duration-200 group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[15px] font-semibold text-white">{CLINIC_PHOTOS[2].title}</p>
+                    <p className="text-xs text-white/85 mt-0.5">{CLINIC_PHOTOS[2].subtitle}</p>
+                  </div>
+                  <Expand className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+                </div>
+              </button>
+
+              {/* Portrait Room 1: Cílios e Sobrancelhas */}
+              <button
+                type="button"
+                onClick={() => setActivePhoto(CLINIC_PHOTOS[3])}
+                className="md:col-span-3 relative group overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D6B5E]"
+              >
+                <ResilientImage
+                  src={CLINIC_PHOTOS[3].src}
+                  alt={CLINIC_PHOTOS[3].alt}
+                  fallbackLabel={CLINIC_PHOTOS[3].title}
+                  className="w-full h-[280px] sm:h-[340px] object-cover object-center block transition-transform duration-200 group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[15px] font-semibold text-white">{CLINIC_PHOTOS[3].title}</p>
+                    <p className="text-xs text-white/85 mt-0.5">{CLINIC_PHOTOS[3].subtitle}</p>
+                  </div>
+                  <Expand className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+                </div>
+              </button>
+
+              {/* Portrait Room 2: Nail Designer */}
+              <button
+                type="button"
+                onClick={() => setActivePhoto(CLINIC_PHOTOS[4])}
+                className="md:col-span-3 relative group overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D6B5E]"
+              >
+                <ResilientImage
+                  src={CLINIC_PHOTOS[4].src}
+                  alt={CLINIC_PHOTOS[4].alt}
+                  fallbackLabel={CLINIC_PHOTOS[4].title}
+                  className="w-full h-[280px] sm:h-[340px] object-cover object-center block transition-transform duration-200 group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[15px] font-semibold text-white">{CLINIC_PHOTOS[4].title}</p>
+                    <p className="text-xs text-white/85 mt-0.5">{CLINIC_PHOTOS[4].subtitle}</p>
+                  </div>
+                  <Expand className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+                </div>
+              </button>
             </div>
           </div>
         </section>
@@ -378,7 +500,7 @@ export default function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#DCE5E1]">
               <div>
                 <p className="text-[13px] font-medium text-[#50615B]">
-                  Nossos serviços · Saúde integral
+                  Nossos serviços · Saúde e autocuidado
                 </p>
                 <h2 className="mt-2 font-editorial text-3xl sm:text-[40px] font-semibold text-[#17221F] leading-[1.12] [text-wrap:balance]">
                   O que espera por você na Katu
@@ -622,6 +744,47 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      {/* Lightbox Modal for Real Clinic Photos */}
+      {activePhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.title}
+          onClick={() => setActivePhoto(null)}
+          className="fixed inset-0 z-50 bg-[#17221F]/85 backdrop-blur-xs p-4 sm:p-8 flex items-center justify-center"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="relative max-w-4xl w-full rounded-2xl bg-white border border-[#DCE5E1] overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[#DCE5E1]">
+              <div>
+                <p className="font-editorial text-2xl font-semibold text-[#17221F]">
+                  {activePhoto.title}
+                </p>
+                <p className="text-xs text-[#50615B]">{activePhoto.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActivePhoto(null)}
+                aria-label="Fechar visualização ampliada"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#DCE5E1] text-[#17221F] hover:bg-[#EDF3F0] transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="bg-[#17221F] flex items-center justify-center max-h-[75vh]">
+              <ResilientImage
+                src={activePhoto.src}
+                alt={activePhoto.alt}
+                fallbackLabel={activePhoto.title}
+                className="max-h-[75vh] w-auto max-w-full object-contain block"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
