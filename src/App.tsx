@@ -282,8 +282,8 @@ export default function App() {
                     Katu Cuidado e Bem Estar
                   </h3>
                   <p className="mt-2 text-[15px] leading-[1.6] text-[#43534D]">
-                    Pilates, Fisioterapia, Medicina Chinesa, Massagem Relaxante, Estética e Nail
-                    Designer em um espaço feito para desacelerar.
+                    Pilates, Fisioterapia, Massagem Relaxante, Estética e Nail Designer em um espaço
+                    feito para desacelerar.
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <a
@@ -335,7 +335,7 @@ export default function App() {
               <div className="mt-8 pt-6 border-t border-[#DCE5E1] grid grid-cols-2 sm:grid-cols-3 gap-6">
                 <div>
                   <p className="font-editorial text-3xl font-semibold text-[#3D6B5E] tabular-nums">
-                    6
+                    {CLINIC_SERVICES.length}
                   </p>
                   <p className="mt-1 text-[13px] text-[#50615B] leading-snug">
                     Especialidades integradas no mesmo espaço

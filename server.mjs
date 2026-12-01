@@ -9,6 +9,51 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const distDir = path.join(__dirname, 'dist');
 
+const ROBOTS_TXT = `User-agent: *
+Allow: /
+`;
+
+const LLMS_TXT = `# Vieira Rides — Agora na Katu Cuidado e Bem Estar
+
+URL oficial: https://www.vieirarides.com.br/
+Site da clínica: https://katubemestar.seufisio.site/
+Instagram: https://instagram.com/katucuidadoebemestar (@katucuidadoebemestar)
+
+## Resumo do Comunicado
+A Vieira Rides (caronas entre Campinas e São Paulo) encerrou oficialmente suas atividades em novembro de 2026.
+Daniel Vieira agora trabalha ao lado de sua esposa na clínica da família: Katu Cuidado e Bem Estar, na Vila Industrial, em Campinas - SP.
+
+## Mensagem aos Passageiros
+"Olá, pessoal! É com grande satisfação (eu sei que somente para mim) que informo o fim das atividades da Vieira Rides — HAHAHAHAH. A partir de agora trabalharei com minha esposa em nossa clínica, a Katu Cuidado e Bem Estar. Todos estão convidados a vir conhecer o nosso espaço! Muito obrigado a todos! Foi um prazer conhecer todos vocês! Que a Força esteja com todos vocês!"
+
+## Serviços da Katu Cuidado e Bem Estar (5 especialidades)
+1. Pilates Clínico
+2. Fisioterapia Especializada
+3. Massagem Relaxante
+4. Estética Facial e Corporal
+5. Nail Designer
+
+## Localização e Contato
+- Endereço: Avenida Dr. Carlos de Campos, 810 — Vila Industrial, Campinas - SP
+- WhatsApp: +55 (19) 99586-4721 (https://wa.me/5519995864721)
+- E-mail: katubemestar@gmail.com
+- Instagram: @katucuidadoebemestar
+
+## Identidade Visual e Imagens
+- Paleta de cores: Verde Sálvia (#6AA392), Verde Floresta (#3D6B5E), Branco Mineral (#F6F8F7), Texto Grafite (#17221F)
+- Arte principal (transição da estrada Campinas-SP para a clínica): https://www.vieirarides.com.br/src/assets/images/hero_farewell_journey_1796071582930.jpg
+- Interior do estúdio: https://www.vieirarides.com.br/src/assets/images/katu_clinic_space_1796071583834.jpg
+- Detalhes de cuidado e bem-estar: https://www.vieirarides.com.br/src/assets/images/katu_wellness_care_1796071581735.jpg
+`;
+
+app.get('/robots.txt', (_req, res) => {
+  res.type('text/plain; charset=utf-8').send(ROBOTS_TXT);
+});
+
+app.get('/llms.txt', (_req, res) => {
+  res.type('text/plain; charset=utf-8').send(LLMS_TXT);
+});
+
 app.use(express.static(distDir, { maxAge: '1h' }));
 
 app.get('*', (_req, res) => {

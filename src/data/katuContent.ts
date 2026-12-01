@@ -54,16 +54,6 @@ export const CLINIC_SERVICES: ClinicService[] = [
   },
   {
     index: '03.',
-    id: 'medicina-chinesa',
-    title: 'Medicina Chinesa',
-    category: 'movimento',
-    categoryLabel: 'Movimento e Reabilitação',
-    summary: 'Abordagem integrativa focada no reequilíbrio do corpo, da mente e da qualidade de vida.',
-    details:
-      'Integrada aos demais cuidados da clínica para tratar desconfortos físicos e sobrecargas do dia a dia de maneira completa e acolhedora.',
-  },
-  {
-    index: '04.',
     id: 'massagem-relaxante',
     title: 'Massagem Relaxante',
     category: 'bem-estar',
@@ -73,7 +63,7 @@ export const CLINIC_SERVICES: ClinicService[] = [
       'Um convite ao desligamento total em um ambiente calmo e preparado para melhorar a circulação, renovar as energias e devolver leveza ao corpo.',
   },
   {
-    index: '05.',
+    index: '04.',
     id: 'estetica',
     title: 'Estética Facial e Corporal',
     category: 'bem-estar',
@@ -83,7 +73,7 @@ export const CLINIC_SERVICES: ClinicService[] = [
       'Tratamentos desenhados para respeitar a sua individualidade — da revitalização facial ao cuidado corporal — valorizando saúde, vitalidade e autoestima.',
   },
   {
-    index: '06.',
+    index: '05.',
     id: 'nail-designer',
     title: 'Nail Designer',
     category: 'bem-estar',
