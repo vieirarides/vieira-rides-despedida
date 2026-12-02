@@ -58,6 +58,41 @@ app.get('/llms.txt', (_req, res) => {
   res.type('text/plain; charset=utf-8').send(LLMS_TXT);
 });
 
+const PDF_BUDGET_ORIGIN =
+  process.env.PDF_BUDGET_ORIGIN ||
+  'https://rafael-auto-eletrica-production.up.railway.app';
+
+app.use('/pdfbudgetsystem', async (req, res) => {
+  const [pathname, query] = req.originalUrl.split('?');
+  if (pathname.toLowerCase() === '/pdfbudgetsystem') {
+    return res.redirect(301, `/pdfbudgetsystem/${query ? '?' + query : ''}`);
+  }
+
+  try {
+    const targetPath = req.url && req.url !== '' ? req.url : '/';
+    const targetUrl = new URL(targetPath, PDF_BUDGET_ORIGIN).toString();
+    const upstream = await fetch(targetUrl, {
+      method: req.method,
+      headers: {
+        accept: req.headers.accept || '*/*',
+        'user-agent': req.headers['user-agent'] || 'vieira-rides-proxy',
+      },
+    });
+
+    res.status(upstream.status);
+    const contentType = upstream.headers.get('content-type');
+    if (contentType) res.setHeader('content-type', contentType);
+    const cacheControl = upstream.headers.get('cache-control');
+    if (cacheControl) res.setHeader('cache-control', cacheControl);
+
+    const body = Buffer.from(await upstream.arrayBuffer());
+    res.send(body);
+  } catch (error) {
+    console.error('Error proxying /pdfbudgetsystem:', error);
+    res.status(502).send('Serviço de orçamentos temporariamente indisponível.');
+  }
+});
+
 app.use(express.static(distDir, { maxAge: '1h' }));
 
 app.get('*', (_req, res) => {
