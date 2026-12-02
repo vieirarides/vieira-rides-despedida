@@ -93,6 +93,55 @@ app.use('/pdfbudgetsystem', async (req, res) => {
   }
 });
 
+const SEUFISIO_API_ORIGIN =
+  process.env.SEUFISIO_API_ORIGIN ||
+  'https://seufisio-copilot-production.up.railway.app';
+
+app.use('/SeuFisioAPI', async (req, res) => {
+  const [pathname, query] = req.originalUrl.split('?');
+  if (pathname.toLowerCase() === '/seufisioapi') {
+    return res.redirect(301, `/SeuFisioAPI/${query ? '?' + query : ''}`);
+  }
+  try {
+    const targetPath = req.url && req.url !== '' ? req.url : '/';
+    const targetUrl = new URL(targetPath, SEUFISIO_API_ORIGIN).toString();
+    const forwardHeaders = {
+      accept: req.headers.accept || '*/*',
+      'user-agent': req.headers['user-agent'] || 'vieira-rides-proxy',
+    };
+    if (req.headers.authorization) {
+      forwardHeaders.authorization = req.headers.authorization;
+    }
+    if (req.headers['content-type']) {
+      forwardHeaders['content-type'] = req.headers['content-type'];
+    }
+    const init = {
+      method: req.method,
+      headers: forwardHeaders,
+    };
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      }
+      if (chunks.length > 0) {
+        init.body = Buffer.concat(chunks);
+      }
+    }
+    const upstream = await fetch(targetUrl, init);
+    res.status(upstream.status);
+    for (const headerName of ['content-type', 'cache-control', 'content-disposition']) {
+      const val = upstream.headers.get(headerName);
+      if (val) res.setHeader(headerName, val);
+    }
+    const body = Buffer.from(await upstream.arrayBuffer());
+    res.send(body);
+  } catch (error) {
+    console.error('Error proxying /SeuFisioAPI:', error);
+    res.status(502).send('Serviço SeuFisio temporariamente indisponível.');
+  }
+});
+
 app.use(express.static(distDir, { maxAge: '1h' }));
 
 app.get('*', (_req, res) => {
